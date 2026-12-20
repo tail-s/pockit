@@ -5,8 +5,9 @@ ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT_DIR"
 
 SWIFT_EXTRA_FLAGS=()
+ACTIVE_DEV_DIR="$(xcode-select -p 2>/dev/null || true)"
 XCODE_PLUGIN_PATH="/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib/swift/host/plugins"
-if [ -d "$XCODE_PLUGIN_PATH" ]; then
+if [[ "$ACTIVE_DEV_DIR" == /Library/Developer/CommandLineTools* ]] && [ -d "$XCODE_PLUGIN_PATH" ]; then
   SWIFT_EXTRA_FLAGS+=(-Xswiftc -plugin-path -Xswiftc "$XCODE_PLUGIN_PATH")
 fi
 
