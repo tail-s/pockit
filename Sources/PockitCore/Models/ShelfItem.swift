@@ -99,6 +99,32 @@ public struct ShelfItem: Identifiable, Sendable, Equatable {
         guard let bytes = fileSizeBytes, bytes >= 0 else { return nil }
         return ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
     }
+
+    /// Staged clipboard/web items (text snippets, web links, screenshots, web images).
+    public var isClipboardCategory: Bool {
+        source.isStagedTemporary && kind != .file
+    }
+
+    /// Local files, local folders, local images, and generated ZIP archives.
+    public var isFileCategory: Bool {
+        !isClipboardCategory
+    }
+}
+
+public enum ShelfFilter: String, CaseIterable, Identifiable, Sendable, Equatable {
+    case all
+    case files
+    case clipboard
+
+    public var id: String { rawValue }
+
+    public func matches(_ item: ShelfItem) -> Bool {
+        switch self {
+        case .all: return true
+        case .files: return item.isFileCategory
+        case .clipboard: return item.isClipboardCategory
+        }
+    }
 }
 
 public enum DedupKeyBuilder {

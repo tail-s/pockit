@@ -344,4 +344,50 @@ struct ShelfStoreTests {
         #expect(decoded.autoCollectScreenshots == false)
         #expect(decoded.downloadDraggedWebImageURLs == true)
     }
+
+    @Test("ShelfFilter partitions files vs clipboard cleanly, scopes export & clear, and auto-switches on drop")
+    func shelfFilterBehavior() {
+        let store = ShelfStore()
+        let pdf = ShelfItem(url: URL(fileURLWithPath: "/tmp/doc.pdf"), dedupKey: "f-pdf", displayName: "doc.pdf", kind: .file, source: .localFile)
+        let zip = ShelfItem(url: URL(fileURLWithPath: "/tmp/pack.zip"), dedupKey: "z-1", displayName: "pack.zip", kind: .file, source: .stagedImage)
+        let clipImg = ShelfItem(url: URL(fileURLWithPath: "/tmp/shot.png"), dedupKey: "i-1", displayName: "shot.png", kind: .image, source: .stagedImage)
+        let clipText = ShelfItem(
+            url: URL(fileURLWithPath: "/tmp/note.txt"),
+            dedupKey: "t-1",
+            displayName: "note.txt",
+            kind: .text,
+            source: .stagedSnippet(kind: .plainText, previewText: "hello", originalURL: nil)
+        )
+
+        store.addItems([pdf, zip, clipImg, clipText])
+        #expect(store.count(for: .all) == 4)
+        #expect(store.count(for: .files) == 2)      // pdf + zip
+        #expect(store.count(for: .clipboard) == 2)  // clipImg + clipText
+
+        // Switch to Files tab -> primaryExportItems excludes clipboard items
+        store.setFilter(.files)
+        #expect(store.filteredItems.map(\.displayName) == ["doc.pdf", "pack.zip"])
+        #expect(store.primaryExportItems.map(\.displayName) == ["doc.pdf", "pack.zip"])
+
+        // Adding a clipboard item while viewing Files auto-switches to Clipboard so the user sees it immediately
+        let clipLink = ShelfItem(
+            url: URL(fileURLWithPath: "/tmp/link.webloc"),
+            dedupKey: "u-1",
+            displayName: "link.webloc",
+            kind: .url,
+            source: .stagedSnippet(kind: .webURL, previewText: "https://example.com", originalURL: URL(string: "https://example.com"))
+        )
+        store.addItems([clipLink])
+        #expect(store.activeFilter == .clipboard)
+        #expect(store.filteredItems.count == 3)
+
+        // Clearing Clipboard tab leaves Files intact and supports Undo
+        store.clearActiveFilter()
+        #expect(store.count(for: .clipboard) == 0)
+        #expect(store.count(for: .files) == 2)
+
+        _ = store.performUndo()
+        #expect(store.count(for: .clipboard) == 3)
+        #expect(store.count(for: .all) == 5)
+    }
 }

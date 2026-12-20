@@ -65,15 +65,20 @@ Pockit comes with a tiny companion that reacts to everything you do:
 - **Paste from Clipboard (`⌘V` or `📋`)**: Copy a file, screenshot, link, or text snippet anywhere on your Mac, then press `⌘V` or click the `📋` button in the header. Copy something new and press `⌘V` again to stack up to **100 items**.
 - **Auto-Collect Screenshots (Optional)**: Turn this on in Settings and every new macOS screenshot drops into Pockit automatically.
 
-### 2. Preview & Organize
+### 2. Filter, Preview & Organize
+- **All / Files / Clipboard Tabs (`⌘1` / `⌘2` / `⌘3`)**: Separate local files, folders, and ZIP archives (**Files**) from pasted text, links, screenshots, and web images (**Clipboard**) in one click.
 - Click an item to select it, or hold `⌘` / `⇧` to select multiple items.
 - Press `Space` (or double-click) for instant **Quick Look** preview.
-- Click `×` or press `Delete` to remove items — and if you clear something by mistake, hit **Undo (`⌘Z`)** within 5 seconds.
 
-### 3. Take Items Out & Share
-- **Drag Out**: Drag a single row, drag a multi-selected group, or pull the mint **Drag all** handle into Mail, Slack, Notion, Finder, or browser upload fields.
-- **One-Click Copy for Clipboard & Web Items**: On text snippets, web links, screenshots, and web images, hover the row and click the **copy icon** beside `×` to place the full text, URL, or image right back onto your macOS clipboard — ready for `⌘V` anywhere. *(Local file & folder rows stay minimal and drag-focused.)*
-- **Share & ZIP**: Use the footer buttons to open the native macOS **Share Sheet (AirDrop, Mail, Messages)** or bundle items into a **`.zip`** in one click.
+### 3. Every Action Button Explained
+
+| Button | What It Does |
+|---|---|
+| **Drag all (`N`) / Drag selected (`K`)** | Press and hold this mint handle, then drag into Mail, Slack, Notion, Finder, or any browser upload box to copy all items in the **current tab** (or your multi-selected items) in a single motion. |
+| **Share (`↑`)** | Opens the native macOS Share menu to send the current tab's (or selected) items directly via **AirDrop, Mail, Messages, or Notes**. |
+| **Compress to ZIP** | Bundles the current tab's (or selected) items into a fresh `.zip` archive — **without altering your originals** — and drops the ZIP straight into your **Files** tab ready to drag out. |
+| **One-Click Copy (on Clipboard rows)** | Appears beside `×` on text, web link, screenshot, and web image rows. Click once to copy the full text, URL, or image right back to your macOS clipboard for instant `⌘V`. *(Regular file & folder rows stay clean.)* |
+| **Remove (`×`) / Clear (`🗑`)** | Removes items **from Pockit's shelf only — your original files on disk are never deleted or modified.** On the **Files** or **Clipboard** tab, Clear empties only that tab. Accidentally cleared? Press **Undo (`⌘Z`)** within 5 seconds. |
 
 ---
 
@@ -92,6 +97,7 @@ Pockit comes with a tiny companion that reacts to everything you do:
 |---|---|
 | `⌃⌥P` | Open or hide Pockit from anywhere (customizable) |
 | `⌘V` | Paste file, screenshot, image, link, or text from clipboard |
+| `⌘1` / `⌘2` / `⌘3` | Switch tabs: All / Files / Clipboard |
 | `Space` | Quick Look preview |
 | `⌘C` | Copy selected (or all) items |
 | `⌘A` | Select all items |

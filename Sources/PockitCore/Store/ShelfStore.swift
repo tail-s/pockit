@@ -54,6 +54,7 @@ public final class ShelfStore {
     public static let undoWindowSeconds: TimeInterval = 5.0
 
     public private(set) var items: [ShelfItem] = []
+    public var activeFilter: ShelfFilter = .all
     public var selectedIDs: Set<UUID> = []
     public private(set) var toast: ShelfToast?
     public private(set) var undoRecord: UndoRecord?
@@ -99,6 +100,32 @@ public final class ShelfStore {
         items.isEmpty
     }
 
+    public var filteredItems: [ShelfItem] {
+        items.filter { activeFilter.matches($0) }
+    }
+
+    public var fileItemCount: Int {
+        items.filter(\.isFileCategory).count
+    }
+
+    public var clipboardItemCount: Int {
+        items.filter(\.isClipboardCategory).count
+    }
+
+    public func count(for filter: ShelfFilter) -> Int {
+        switch filter {
+        case .all: return items.count
+        case .files: return fileItemCount
+        case .clipboard: return clipboardItemCount
+        }
+    }
+
+    public func setFilter(_ filter: ShelfFilter) {
+        activeFilter = filter
+        let visibleIDs = Set(filteredItems.map(\.id))
+        selectedIDs.formIntersection(visibleIDs)
+    }
+
     public var duplicateNameCounts: [String: Int] {
         var counts: [String: Int] = [:]
         for item in items {
@@ -108,7 +135,7 @@ public final class ShelfStore {
     }
 
     public var selectedItems: [ShelfItem] {
-        items.filter { selectedIDs.contains($0.id) }
+        filteredItems.filter { selectedIDs.contains($0.id) }
     }
 
     private let clock: ClockProviding
@@ -217,6 +244,18 @@ public final class ShelfStore {
 
         if !addedItems.isEmpty {
             items.append(contentsOf: addedItems)
+            // If newly added items are hidden by the current filter tab, switch smoothly so the user sees them.
+            if !addedItems.contains(where: { activeFilter.matches($0) }) {
+                let allClipboard = addedItems.allSatisfy(\.isClipboardCategory)
+                let allFiles = addedItems.allSatisfy(\.isFileCategory)
+                if allClipboard {
+                    setFilter(.clipboard)
+                } else if allFiles {
+                    setFilter(.files)
+                } else {
+                    setFilter(.all)
+                }
+            }
         }
 
         let summary = IngestionSummary(
@@ -307,6 +346,7 @@ public final class ShelfStore {
         setUndoRecord(record)
 
         if items.isEmpty {
+            activeFilter = .all
             triggerReaction(.cleared)
         }
         showToast(
@@ -336,6 +376,7 @@ public final class ShelfStore {
         }
         items.removeAll()
         selectedIDs.removeAll()
+        activeFilter = .all
 
         let record = UndoRecord(
             entries: removedEntries,
@@ -498,6 +539,17 @@ public final class ShelfStore {
         return updatedCandidates
     }
 
+    /// Clears items currently visible in `activeFilter` (all items on `.all`, or only files/clipboard on filtered tabs).
+    public func clearActiveFilter() {
+        if activeFilter == .all {
+            clearAll()
+        } else {
+            let targetIDs = Set(filteredItems.map(\.id))
+            guard !targetIDs.isEmpty else { return }
+            removeItems(ids: targetIDs)
+        }
+    }
+
     /// Resolves which items should be dragged when dragging a specific row:
     /// if the row is part of a multi-selection, drags all selected items; otherwise drags just that row.
     public func itemsForRowDrag(itemID: UUID) -> [ShelfItem] {
@@ -510,13 +562,14 @@ public final class ShelfStore {
         return []
     }
 
-    /// Resolves which items the footer drag handle represents (selected subset if >= 2 selected, else all).
+    /// Resolves which items the footer drag handle / Share / ZIP actions target:
+    /// multi-selected subset inside the current tab if >= 2 selected, otherwise all items in the current tab.
     public var primaryExportItems: [ShelfItem] {
-        if selectedIDs.count > 1 {
-            let selected = selectedItems
-            if !selected.isEmpty { return selected }
+        let visibleSelected = selectedItems
+        if visibleSelected.count > 1 {
+            return visibleSelected
         }
-        return items
+        return filteredItems
     }
 
     // MARK: - Selection Navigation
@@ -534,19 +587,20 @@ public final class ShelfStore {
     }
 
     public func selectRange(to targetID: UUID) {
-        guard let targetIdx = items.firstIndex(where: { $0.id == targetID }) else { return }
+        let visible = filteredItems
+        guard let targetIdx = visible.firstIndex(where: { $0.id == targetID }) else { return }
         guard let anchorID = selectedIDs.first,
-              let anchorIdx = items.firstIndex(where: { $0.id == anchorID }) else {
+              let anchorIdx = visible.firstIndex(where: { $0.id == anchorID }) else {
             selectedIDs = [targetID]
             return
         }
         let lower = min(anchorIdx, targetIdx)
         let upper = max(anchorIdx, targetIdx)
-        selectedIDs = Set(items[lower...upper].map(\.id))
+        selectedIDs = Set(visible[lower...upper].map(\.id))
     }
 
     public func selectAll() {
-        selectedIDs = Set(items.map(\.id))
+        selectedIDs = Set(filteredItems.map(\.id))
     }
 
     public func clearSelection() {
@@ -554,17 +608,18 @@ public final class ShelfStore {
     }
 
     public func moveSelection(delta: Int, extending: Bool = false) {
-        guard !items.isEmpty else { return }
+        let visible = filteredItems
+        guard !visible.isEmpty else { return }
         let currentIdx: Int
-        if let selected = items.lastIndex(where: { selectedIDs.contains($0.id) }) {
+        if let selected = visible.lastIndex(where: { selectedIDs.contains($0.id) }) {
             currentIdx = selected
         } else {
-            let first = delta >= 0 ? 0 : items.count - 1
-            selectedIDs = [items[first].id]
+            let first = delta >= 0 ? 0 : visible.count - 1
+            selectedIDs = [visible[first].id]
             return
         }
-        let nextIdx = min(max(currentIdx + delta, 0), items.count - 1)
-        let nextID = items[nextIdx].id
+        let nextIdx = min(max(currentIdx + delta, 0), visible.count - 1)
+        let nextID = visible[nextIdx].id
         if extending {
             selectedIDs.insert(nextID)
         } else {

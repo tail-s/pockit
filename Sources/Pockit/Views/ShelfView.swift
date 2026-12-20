@@ -43,7 +43,16 @@ struct ShelfView: View {
                 if store.isEmpty {
                     emptyStateView
                 } else {
-                    itemListView
+                    filterTabBar
+                        .padding(.horizontal, 12)
+                        .padding(.top, 8)
+                        .padding(.bottom, 4)
+
+                    if store.filteredItems.isEmpty {
+                        filteredEmptyStateView
+                    } else {
+                        itemListView
+                    }
                 }
 
                 if let toast = store.toast {
@@ -205,13 +214,89 @@ struct ShelfView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
+    // MARK: - Filter Tab Bar (All / Files / Clipboard)
+
+    private var filterTabBar: some View {
+        HStack(spacing: 4) {
+            ForEach(ShelfFilter.allCases) { filter in
+                let isActive = store.activeFilter == filter
+                let count = store.count(for: filter)
+
+                Button {
+                    withAnimation(.spring(response: 0.22, dampingFraction: 0.80)) {
+                        store.setFilter(filter)
+                    }
+                } label: {
+                    HStack(spacing: 4) {
+                        Text(strings.filterLabel(filter))
+                            .font(.system(size: 11, weight: isActive ? .semibold : .medium))
+                            .lineLimit(1)
+                        Text("\(count)")
+                            .font(.system(size: 10, weight: .semibold, design: .rounded))
+                            .foregroundStyle(isActive ? deepMintText : .secondary)
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 1)
+                            .background(
+                                isActive ? mintAccent.opacity(0.85) : Color.primary.opacity(0.08),
+                                in: Capsule()
+                            )
+                    }
+                    .foregroundStyle(isActive ? .primary : .secondary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 5)
+                    .padding(.horizontal, 6)
+                    .background(
+                        RoundedRectangle(cornerRadius: 9, style: .continuous)
+                            .fill(isActive ? mintAccent.opacity(0.18) : Color.clear)
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 9, style: .continuous)
+                            .strokeBorder(isActive ? mintAccent.opacity(0.55) : Color.clear, lineWidth: 1)
+                    )
+                    .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("\(strings.filterLabel(filter)), \(count)")
+            }
+        }
+        .padding(3)
+        .background(Color.primary.opacity(0.055), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+    }
+
+    private var filteredEmptyStateView: some View {
+        VStack(spacing: 10) {
+            Spacer()
+            Image(systemName: store.activeFilter == .files ? "folder" : "doc.on.clipboard")
+                .font(.system(size: 26, weight: .light))
+                .foregroundStyle(.secondary.opacity(0.75))
+
+            Text(
+                store.activeFilter == .files
+                    ? strings.emptyFilesFilterTitle
+                    : strings.emptyClipboardFilterTitle
+            )
+            .font(.system(size: 12.5, weight: .medium))
+            .foregroundStyle(.secondary)
+
+            Button(strings.filterAll) {
+                withAnimation(.spring(response: 0.22, dampingFraction: 0.80)) {
+                    store.setFilter(.all)
+                }
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.small)
+            Spacer()
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
     // MARK: - Item List
 
     private var itemListView: some View {
         let nameCounts = store.duplicateNameCounts
         return ScrollView {
             LazyVStack(spacing: 4) {
-                ForEach(store.items) { item in
+                ForEach(store.filteredItems) { item in
                     ShelfItemRow(
                         item: item,
                         showParentFolder: (nameCounts[item.displayName] ?? 0) > 1,
@@ -340,17 +425,20 @@ struct ShelfView: View {
                 .padding(.vertical, 4)
             } else {
                 let exportItems = store.primaryExportItems
-                let isSubset = store.selectedIDs.count > 1
+                let isSubset = store.selectedItems.count > 1
                 let label = isSubset
                     ? strings.dragSelectedLabel(count: exportItems.count)
                     : strings.dragAllLabel(count: exportItems.count)
+                let hasExportable = !exportItems.isEmpty
 
                 HStack(spacing: 6) {
                     DragHandleBridgeView(
                         onClickOnly: {
+                            guard hasExportable else { return }
                             store.showToast(ShelfToast(message: strings.dragHandleClickHint, kind: .info), autoHideAfter: 2.2)
                         },
                         onBeginDrag: { event, sourceView in
+                            guard hasExportable else { return }
                             actions.onBeginExternalDrag(exportItems, event, sourceView)
                         }
                     ) {
@@ -361,16 +449,21 @@ struct ShelfView: View {
                                 .font(.system(size: 12.5, weight: .semibold))
                                 .lineLimit(1)
                         }
-                        .foregroundStyle(deepMintText)
+                        .foregroundStyle(hasExportable ? deepMintText : .secondary)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 8)
                         .padding(.horizontal, 10)
                         .background(
                             LinearGradient(
-                                colors: [
-                                    Color(red: 0.45, green: 0.93, blue: 0.72),
-                                    Color(red: 0.34, green: 0.85, blue: 0.63)
-                                ],
+                                colors: hasExportable
+                                    ? [
+                                        Color(red: 0.45, green: 0.93, blue: 0.72),
+                                        Color(red: 0.34, green: 0.85, blue: 0.63)
+                                    ]
+                                    : [
+                                        Color.primary.opacity(0.08),
+                                        Color.primary.opacity(0.06)
+                                    ],
                                 startPoint: .top,
                                 endPoint: .bottom
                             ),
@@ -378,15 +471,19 @@ struct ShelfView: View {
                         )
                     }
                     .frame(height: 34)
+                    .allowsHitTesting(hasExportable)
                     .accessibilityLabel(label)
 
                     ShareButtonBridgeView(
                         helpText: strings.shareItems,
                         onTrigger: { anchorView in
+                            guard hasExportable else { return }
                             actions.onShareItems(exportItems, anchorView)
                         }
                     )
                     .frame(width: 32, height: 34)
+                    .opacity(hasExportable ? 1.0 : 0.4)
+                    .allowsHitTesting(hasExportable)
 
                     Button {
                         actions.onCompressToZip(exportItems)
@@ -399,11 +496,13 @@ struct ShelfView: View {
                     }
                     .buttonStyle(.plain)
                     .foregroundStyle(.secondary)
+                    .disabled(!hasExportable)
+                    .opacity(hasExportable ? 1.0 : 0.4)
                     .help(strings.compressToZip)
                     .accessibilityLabel(strings.compressToZip)
 
                     Button {
-                        store.clearAll()
+                        store.clearActiveFilter()
                     } label: {
                         Image(systemName: "trash")
                             .font(.system(size: 12, weight: .semibold))
@@ -413,8 +512,10 @@ struct ShelfView: View {
                     }
                     .buttonStyle(.plain)
                     .foregroundStyle(.secondary)
-                    .help(strings.clearShelfMenu)
-                    .accessibilityLabel(strings.clearShelfMenu)
+                    .disabled(!hasExportable)
+                    .opacity(hasExportable ? 1.0 : 0.4)
+                    .help(strings.clearFilteredTooltip(store.activeFilter))
+                    .accessibilityLabel(strings.clearFilteredTooltip(store.activeFilter))
                 }
             }
         }

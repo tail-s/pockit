@@ -56,6 +56,45 @@ public struct PockitStrings: Sendable {
         )
     }
 
+    public var filterAll: String {
+        pick(ko: "전체", en: "All", ja: "すべて")
+    }
+
+    public var filterFiles: String {
+        pick(ko: "파일", en: "Files", ja: "ファイル")
+    }
+
+    public var filterClipboard: String {
+        pick(ko: "클립보드", en: "Clipboard", ja: "クリップボード")
+    }
+
+    public var emptyFilesFilterTitle: String {
+        pick(ko: "담긴 파일이 없어요", en: "No files in pocket", ja: "ファイルがありません")
+    }
+
+    public var emptyClipboardFilterTitle: String {
+        pick(ko: "담긴 클립보드 항목이 없어요", en: "No clipboard items yet", ja: "クリップボード項目がありません")
+    }
+
+    public func filterLabel(_ filter: ShelfFilter) -> String {
+        switch filter {
+        case .all: return filterAll
+        case .files: return filterFiles
+        case .clipboard: return filterClipboard
+        }
+    }
+
+    public func clearFilteredTooltip(_ filter: ShelfFilter) -> String {
+        switch filter {
+        case .all:
+            return clearShelfMenu
+        case .files:
+            return pick(ko: "파일 목록만 비우기", en: "Clear files only", ja: "ファイルのみ空にする")
+        case .clipboard:
+            return pick(ko: "클립보드 목록만 비우기", en: "Clear clipboard items only", ja: "クリップボード項目のみ空にする")
+        }
+    }
+
     public var dropHerePrompt: String {
         pick(ko: "여기에 놓으세요", en: "Drop items here", ja: "ここにドロップ")
     }

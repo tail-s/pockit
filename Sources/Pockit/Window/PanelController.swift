@@ -697,6 +697,15 @@ final class PanelController: NSObject {
             case ",":
                 onOpenSettings?()
                 return true
+            case "1":
+                store.setFilter(.all)
+                return true
+            case "2":
+                store.setFilter(.files)
+                return true
+            case "3":
+                store.setFilter(.clipboard)
+                return true
             default:
                 break
             }
@@ -711,9 +720,10 @@ final class PanelController: NSObject {
             return true
 
         case 49: // Space -> Quick Look
-            guard !store.isEmpty else { return false }
-            let primaryID = store.selectedIDs.first ?? store.items.first?.id
-            quickLook.togglePreview(for: store.items, selectedID: primaryID)
+            let visible = store.filteredItems
+            guard !visible.isEmpty else { return false }
+            let primaryID = store.selectedItems.first?.id ?? visible.first?.id
+            quickLook.togglePreview(for: visible, selectedID: primaryID)
             return true
 
         case 126: // Up arrow
