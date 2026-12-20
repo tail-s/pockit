@@ -6,7 +6,7 @@ struct ShelfViewActions {
     let onHide: () -> Void
     let onPasteClipboard: () -> Void
     let onCopyItems: ([ShelfItem]) -> Void
-    let onCopyText: (String) -> Void
+    let onCopyStagedItem: (ShelfItem) -> Void
     let onRevealInFinder: (ShelfItem) -> Void
     let onQuickLook: (ShelfItem) -> Void
     let onBeginExternalDrag: ([ShelfItem], NSEvent, NSView) -> Void
@@ -242,8 +242,8 @@ struct ShelfView: View {
                         onCopyItem: {
                             actions.onCopyItems([item])
                         },
-                        onCopyText: { text in
-                            actions.onCopyText(text)
+                        onCopyStagedItem: {
+                            actions.onCopyStagedItem(item)
                         },
                         onRecheck: {
                             store.refreshAvailability(for: item.id)
@@ -435,9 +435,11 @@ private struct ShelfItemRow: View {
     let onRevealInFinder: () -> Void
     let onQuickLook: () -> Void
     let onCopyItem: () -> Void
-    let onCopyText: (String) -> Void
+    let onCopyStagedItem: () -> Void
     let onRecheck: () -> Void
     let onBeginDrag: (NSEvent, NSView) -> Void
+
+    @State private var didCopyPulse = false
 
     private var subtitleText: String {
         if !item.availability.isUsable {
@@ -535,6 +537,38 @@ private struct ShelfItemRow: View {
                 .help(strings.recheckItem)
             }
 
+            // One-click copy button ONLY for clipboard/web text, links, and images (leave files, folders, and ZIPs clean)
+            if item.source.isStagedTemporary && item.kind != .file && item.availability.isUsable {
+                Button {
+                    onCopyStagedItem()
+                    withAnimation(.spring(response: 0.22, dampingFraction: 0.65)) {
+                        didCopyPulse = true
+                    }
+                    Task { @MainActor in
+                        try? await Task.sleep(nanoseconds: 1_200_000_000)
+                        withAnimation(.easeOut(duration: 0.18)) {
+                            didCopyPulse = false
+                        }
+                    }
+                } label: {
+                    Image(systemName: didCopyPulse ? "checkmark" : "doc.on.doc")
+                        .font(.system(size: 10.5, weight: .semibold))
+                        .frame(width: 22, height: 22)
+                        .background(
+                            didCopyPulse
+                                ? Color(red: 0.39, green: 0.90, blue: 0.68).opacity(0.22)
+                                : Color.primary.opacity(isHovered ? 0.10 : 0.0),
+                            in: Circle()
+                        )
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(didCopyPulse ? Color(red: 0.20, green: 0.72, blue: 0.50) : Color.secondary)
+                .opacity(didCopyPulse || isHovered || isSelected ? 1.0 : 0.45)
+                .help(strings.copyTextValue)
+                .accessibilityLabel("\(item.displayName), \(strings.copyTextValue)")
+            }
+
             Button {
                 onRemove()
             } label: {
@@ -575,9 +609,9 @@ private struct ShelfItemRow: View {
                     onCopyItem()
                 }
             }
-            if case .stagedSnippet(_, let preview, let originalURL) = item.source {
+            if item.source.isStagedTemporary && item.availability.isUsable {
                 Button(strings.copyTextValue) {
-                    onCopyText(originalURL?.absoluteString ?? preview)
+                    onCopyStagedItem()
                 }
             }
             if item.source == .localFile && item.availability.isUsable {

@@ -58,8 +58,10 @@ jobs:
       - name: Upload GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          name: Pockit ${{ github.ref_name }}
+          body_path: RELEASE_NOTES.md
           prerelease: ${{ contains(github.ref_name, '-') }}
-          generate_release_notes: true
+          generate_release_notes: false
           files: |
             dist/Pockit-*.zip
             dist/Pockit-*.dmg

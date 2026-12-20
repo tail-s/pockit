@@ -373,9 +373,9 @@ final class PanelController: NSObject {
                     ClipboardImporter.copyItemsToPasteboard(valid)
                     self.store.showToast(ShelfToast(message: self.store.strings.copiedToClipboardToast, kind: .success), autoHideAfter: 2.0)
                 },
-                onCopyText: { [weak self] text in
-                    guard let self else { return }
-                    ClipboardImporter.copyTextToPasteboard(text)
+                onCopyStagedItem: { [weak self] item in
+                    guard let self, let valid = self.store.prepareItemsForExport([item]), let first = valid.first else { return }
+                    ClipboardImporter.copyStagedItemToPasteboard(first)
                     self.store.showToast(ShelfToast(message: self.store.strings.copiedToClipboardToast, kind: .success), autoHideAfter: 2.0)
                 },
                 onRevealInFinder: { item in

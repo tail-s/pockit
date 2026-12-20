@@ -62,13 +62,67 @@ enum ClipboardImporter {
         return []
     }
 
-    /// Explicitly copies the validated ShelfItem file URLs onto the general pasteboard (⌘C).
+    /// Explicitly copies the validated ShelfItem(s) onto the general pasteboard (⌘C).
+    /// For a single staged snippet/image, copies the native text/URL/image representation so ⌘V works everywhere.
     static func copyItemsToPasteboard(_ items: [ShelfItem]) {
         guard !items.isEmpty else { return }
+        if items.count == 1, items[0].source.isStagedTemporary {
+            copyStagedItemToPasteboard(items[0])
+            return
+        }
         let pb = NSPasteboard.general
         pb.clearContents()
         let urls = items.map { $0.url as NSURL }
         pb.writeObjects(urls)
+    }
+
+    /// One-click copy for staged clipboard/web items (full text, URL, or image data + file URL).
+    static func copyStagedItemToPasteboard(_ item: ShelfItem) {
+        let pb = NSPasteboard.general
+        pb.clearContents()
+
+        switch item.source {
+        case .stagedSnippet(let kind, let preview, let originalURL):
+            switch kind {
+            case .webURL:
+                let urlString = originalURL?.absoluteString ?? preview
+                let pbItem = NSPasteboardItem()
+                pbItem.setString(urlString, forType: .string)
+                pbItem.setString(urlString, forType: .URL)
+                pb.writeObjects([pbItem])
+            case .plainText:
+                let fullText = (try? String(contentsOf: item.url, encoding: .utf8)) ?? preview
+                pb.setString(fullText, forType: .string)
+            }
+
+        case .stagedImage:
+            if item.kind != .image {
+                pb.writeObjects([item.url as NSURL])
+                return
+            }
+            let pbItem = NSPasteboardItem()
+            if let rawData = try? Data(contentsOf: item.url) {
+                let ext = item.url.pathExtension.lowercased()
+                if ext == "png" {
+                    pbItem.setData(rawData, forType: .png)
+                } else if ext == "jpg" || ext == "jpeg" {
+                    pbItem.setData(rawData, forType: jpegType)
+                }
+                if let image = NSImage(data: rawData), let tiff = image.tiffRepresentation {
+                    pbItem.setData(tiff, forType: .tiff)
+                    if ext != "png",
+                       let rep = NSBitmapImageRep(data: tiff),
+                       let png = rep.representation(using: .png, properties: [:]) {
+                        pbItem.setData(png, forType: .png)
+                    }
+                }
+            }
+            pbItem.setString(item.url.absoluteString, forType: .fileURL)
+            pb.writeObjects([pbItem])
+
+        case .localFile:
+            pb.writeObjects([item.url as NSURL])
+        }
     }
 
     static func copyTextToPasteboard(_ text: String) {

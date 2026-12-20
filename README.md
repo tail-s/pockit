@@ -57,6 +57,26 @@ Pockit comes with a tiny companion that reacts to everything you do:
 
 ---
 
+## How to Use
+
+### 1. Put Items Into Your Pocket
+- **Drag from Finder**: Grab one or more files/folders and bring them to the edge of your screen (Pocket Buddy peeks out, then opens) — or wiggle/shake your cursor mid-drag to summon Pockit right beside you.
+- **Drag from the Web**: Drag images (or image links) straight from Safari or Chrome into the pocket.
+- **Paste from Clipboard (`⌘V` or `📋`)**: Copy a file, screenshot, link, or text snippet anywhere on your Mac, then press `⌘V` or click the `📋` button in the header. Copy something new and press `⌘V` again to stack up to **100 items**.
+- **Auto-Collect Screenshots (Optional)**: Turn this on in Settings and every new macOS screenshot drops into Pockit automatically.
+
+### 2. Preview & Organize
+- Click an item to select it, or hold `⌘` / `⇧` to select multiple items.
+- Press `Space` (or double-click) for instant **Quick Look** preview.
+- Click `×` or press `Delete` to remove items — and if you clear something by mistake, hit **Undo (`⌘Z`)** within 5 seconds.
+
+### 3. Take Items Out & Share
+- **Drag Out**: Drag a single row, drag a multi-selected group, or pull the mint **Drag all** handle into Mail, Slack, Notion, Finder, or browser upload fields.
+- **One-Click Copy for Clipboard & Web Items**: On text snippets, web links, screenshots, and web images, hover the row and click the **copy icon** beside `×` to place the full text, URL, or image right back onto your macOS clipboard — ready for `⌘V` anywhere. *(Local file & folder rows stay minimal and drag-focused.)*
+- **Share & ZIP**: Use the footer buttons to open the native macOS **Share Sheet (AirDrop, Mail, Messages)** or bundle items into a **`.zip`** in one click.
+
+---
+
 ## Originals Stay 100% Safe
 
 - Pockit only remembers where your local files live — **it never moves, edits, or deletes your originals.**
