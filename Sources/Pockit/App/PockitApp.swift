@@ -20,6 +20,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let stagingStorage = StagingStorage()
     private let hotKeyManager = HotKeyManager()
     private let screenshotWatcher = ScreenshotWatcher()
+    private var updateManager: UpdateManager!
 
     private var store: ShelfStore!
     private var dragMonitor: DragMonitor!
@@ -52,6 +53,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         statusBarController = StatusBarController(store: store)
+        updateManager = UpdateManager()
         statusBarController.onToggleDrawer = { [weak self] in
             self?.panelController.toggleDrawer()
         }
@@ -63,6 +65,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         statusBarController.onClearAll = { [weak self] in
             self?.store.clearAll()
+        }
+        if updateManager.isConfigured {
+            statusBarController.onCheckForUpdates = { [weak self] in
+                self?.updateManager.checkForUpdates()
+            }
         }
         statusBarController.onOpenSettings = { [weak self] in
             self?.openSettingsWindow()
@@ -173,7 +180,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let rootView = makeSettingsView()
         let hosting = NSHostingView(rootView: rootView)
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 480, height: 610),
+            contentRect: NSRect(x: 0, y: 0, width: 480, height: 660),
             styleMask: [.titled, .closable],
             backing: .buffered,
             defer: false
@@ -198,6 +205,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func makeSettingsView() -> SettingsView {
         SettingsView(
             store: store,
+            updateManager: updateManager,
             hasHotKeyConflict: hotKeyManager.hasRegistrationConflict,
             onPreferencesChanged: { [weak self] updated in
                 self?.applyPreferences(updated)

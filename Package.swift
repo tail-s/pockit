@@ -17,6 +17,9 @@ let package = Package(
             targets: ["Pockit"]
         )
     ],
+    dependencies: [
+        .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.6.4")
+    ],
     targets: [
         .target(
             name: "PockitCore",
@@ -24,7 +27,10 @@ let package = Package(
         ),
         .executableTarget(
             name: "Pockit",
-            dependencies: ["PockitCore"],
+            dependencies: [
+                "PockitCore",
+                .product(name: "Sparkle", package: "Sparkle")
+            ],
             path: "Sources/Pockit",
             resources: [
                 .process("Resources")
@@ -35,7 +41,8 @@ let package = Package(
                 .linkedFramework("QuickLookThumbnailing"),
                 .linkedFramework("QuickLookUI"),
                 .linkedFramework("ServiceManagement"),
-                .linkedFramework("UniformTypeIdentifiers")
+                .linkedFramework("UniformTypeIdentifiers"),
+                .unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks"])
             ]
         ),
         .testTarget(

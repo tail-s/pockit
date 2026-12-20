@@ -6,6 +6,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @Bindable var store: ShelfStore
+    let updateManager: UpdateManager
     let hasHotKeyConflict: Bool
     let onPreferencesChanged: (AppPreferences) -> Void
 
@@ -153,9 +154,43 @@ struct SettingsView: View {
                     Text("日本語").tag(AppLanguage.japanese)
                 }
             }
+
+            // MARK: - Software Updates (Sparkle 2)
+            Section(strings.sectionUpdates) {
+                HStack {
+                    Text(strings.currentVersionLabel)
+                    Spacer()
+                    Text(updateManager.currentVersionDisplay)
+                        .font(.system(.callout, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                    Button(strings.checkNowButton) {
+                        updateManager.checkForUpdates()
+                    }
+                    .disabled(!updateManager.isConfigured)
+                    .controlSize(.small)
+                }
+
+                if updateManager.isConfigured {
+                    Toggle(strings.autoCheckUpdates, isOn: Binding(
+                        get: { updateManager.automaticallyChecksForUpdates },
+                        set: { updateManager.setAutomaticallyChecksForUpdates($0) }
+                    ))
+
+                    if updateManager.automaticallyChecksForUpdates {
+                        Toggle(strings.autoDownloadUpdates, isOn: Binding(
+                            get: { updateManager.automaticallyDownloadsUpdates },
+                            set: { updateManager.setAutomaticallyDownloadsUpdates($0) }
+                        ))
+                    }
+                } else {
+                    Text(strings.updaterNotConfiguredHint)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
         }
         .formStyle(.grouped)
-        .frame(width: 480, height: 610)
+        .frame(width: 480, height: 660)
         .onDisappear {
             stopRecordingHotKey()
         }

@@ -32,7 +32,7 @@ jobs:
           if [ -n "$CERT_B64" ] && [ -n "$CERT_PASS" ] && [ -n "$IDENTITY" ]; then
             KEYCHAIN_PATH="$RUNNER_TEMP/pockit-signing.keychain-db"
             KEYCHAIN_PASS="$(uuidgen)"
-            echo "$CERT_B64" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+            printf '%s' "$CERT_B64" | tr -d '\r\n ' | base64 --decode > "$RUNNER_TEMP/cert.p12"
             security create-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
             security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
             security unlock-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
@@ -44,16 +44,28 @@ jobs:
             echo "IDENTITY=-" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Build Universal .app, sign, notarize, and package ZIP + DMG
+      - name: Build Universal .app, embed Sparkle 2, sign, notarize, and package ZIP + DMG
         env:
           POCKIT_VERSION: ${{ steps.version.outputs.VERSION }}
           POCKIT_UNIVERSAL: "1"
           POCKIT_CREATE_DMG: "1"
           POCKIT_CODESIGN_IDENTITY: ${{ steps.signing.outputs.IDENTITY }}
+          POCKIT_SPARKLE_PUBLIC_KEY: ${{ secrets.SPARKLE_PUBLIC_ED_KEY }}
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
         run: ./scripts/build-app.sh
+
+      - name: Generate Sparkle 2 appcast.xml (if EdDSA private key configured)
+        env:
+          POCKIT_VERSION: ${{ steps.version.outputs.VERSION }}
+          SPARKLE_EDDSA_PRIVATE_KEY: ${{ secrets.SPARKLE_EDDSA_PRIVATE_KEY }}
+        run: |
+          if [ -n "$SPARKLE_EDDSA_PRIVATE_KEY" ]; then
+            ./scripts/generate-appcast.sh
+          else
+            echo "SPARKLE_EDDSA_PRIVATE_KEY not configured; skipping appcast.xml generation."
+          fi
 
       - name: Upload GitHub Release
         uses: softprops/action-gh-release@v2
@@ -66,3 +78,4 @@ jobs:
             dist/Pockit-*.zip
             dist/Pockit-*.dmg
             dist/Pockit-*.sha256
+            dist/appcast.xml

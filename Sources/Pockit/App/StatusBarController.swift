@@ -13,6 +13,7 @@ final class StatusBarController: NSObject {
     var onPasteClipboard: (() -> Void)?
     var onCopyAll: (() -> Void)?
     var onClearAll: (() -> Void)?
+    var onCheckForUpdates: (() -> Void)?
     var onOpenSettings: (() -> Void)?
     var onQuit: (() -> Void)?
 
@@ -90,6 +91,12 @@ final class StatusBarController: NSObject {
 
         menu.addItem(.separator())
 
+        if onCheckForUpdates != nil {
+            let updateItem = NSMenuItem(title: strings.checkForUpdatesMenu, action: #selector(menuCheckForUpdates), keyEquivalent: "")
+            updateItem.target = self
+            menu.addItem(updateItem)
+        }
+
         let settingsItem = NSMenuItem(title: strings.settings, action: #selector(menuSettings), keyEquivalent: ",")
         settingsItem.target = self
         menu.addItem(settingsItem)
@@ -107,6 +114,7 @@ final class StatusBarController: NSObject {
     @objc private func menuPaste() { onPasteClipboard?() }
     @objc private func menuCopyAll() { onCopyAll?() }
     @objc private func menuClearAll() { onClearAll?() }
+    @objc private func menuCheckForUpdates() { onCheckForUpdates?() }
     @objc private func menuSettings() { onOpenSettings?() }
     @objc private func menuQuit() { onQuit?() }
 

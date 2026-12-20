@@ -515,4 +515,37 @@ public struct PockitStrings: Sendable {
     public var sectionProductivity: String {
         pick(ko: "생산성 및 편의 기능", en: "Productivity", ja: "便利機能")
     }
+
+    // MARK: - Updates (Sparkle 2)
+    public var sectionUpdates: String {
+        pick(ko: "소프트웨어 업데이트", en: "Software Updates", ja: "ソフトウェアアップデート")
+    }
+
+    public var checkForUpdatesMenu: String {
+        pick(ko: "업데이트 확인…", en: "Check for Updates…", ja: "アップデートを確認…")
+    }
+
+    public var checkNowButton: String {
+        pick(ko: "지금 확인", en: "Check Now", ja: "今すぐ確認")
+    }
+
+    public var autoCheckUpdates: String {
+        pick(ko: "자동으로 업데이트 확인", en: "Check for updates automatically", ja: "アップデートを自動的に確認")
+    }
+
+    public var autoDownloadUpdates: String {
+        pick(ko: "업데이트 자동 다운로드", en: "Automatically download updates", ja: "アップデートを自動ダウンロード")
+    }
+
+    public var currentVersionLabel: String {
+        pick(ko: "현재 버전", en: "Current Version", ja: "現在のバージョン")
+    }
+
+    public var updaterNotConfiguredHint: String {
+        pick(
+            ko: "서명된 정식 배포 앱(.app)에서 자동 업데이트를 사용할 수 있어요.",
+            en: "Automatic updates are active in signed release builds.",
+            ja: "自動アップデートは署名済みの正式版アプリで利用できます。"
+        )
+    }
 }

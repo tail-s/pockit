@@ -50,5 +50,25 @@ GitHub 저장소의 **Settings → Secrets and variables → Actions**에 아래
 | `APPLE_ID` | Apple Developer 계정 이메일 |
 | `APPLE_TEAM_ID` | 10자리 Apple Team ID |
 | `APPLE_APP_PASSWORD` | 앱 전용 암호 |
+| `SPARKLE_PUBLIC_ED_KEY` | Sparkle 2 EdDSA **공개 키** (앱의 `Info.plist`에 자동 주입) |
+| `SPARKLE_EDDSA_PRIVATE_KEY` | Sparkle 2 EdDSA **개인 키** (릴리스 시 `appcast.xml` 서명에 사용) |
+
+---
+
+## 3. Sparkle 2 자동 업데이트용 EdDSA 키 1회 생성 방법
+
+1. 프로젝트 폴더에서 Sparkle 공식 도구로 키 쌍을 생성합니다:
+   ```bash
+   .build/artifacts/sparkle/Sparkle/bin/generate_keys
+   ```
+   출력되는 **`SUPublicEDKey`** 문자열을 복사해 GitHub Secret **`SPARKLE_PUBLIC_ED_KEY`**에 등록합니다.
+2. 개인 키를 내보내 GitHub Secret **`SPARKLE_EDDSA_PRIVATE_KEY`**에 등록합니다:
+   ```bash
+   .build/artifacts/sparkle/Sparkle/bin/generate_keys -x /tmp/sparkle_ed_private.key && \
+   cat /tmp/sparkle_ed_private.key | pbcopy && \
+   rm -f /tmp/sparkle_ed_private.key
+   ```
+   *(클립보드에 복사된 문자열을 `SPARKLE_EDDSA_PRIVATE_KEY`에 붙여넣기!)*
+3. 이후 `v*` 태그를 푸시할 때마다 GitHub Actions가 자동으로 `appcast.xml`을 생성·서명해 릴리스에 첨부하며, 기존에 설치된 Pockit 앱은 `https://github.com/tail-s/pockit/releases/latest/download/appcast.xml`을 통해 자동으로 업데이트를 감지·설치합니다.
 
 > Secret이 아직 등록되지 않은 상태에서도 `v*` 태그를 푸시하면 임시 서명(ad-hoc)으로 사전 릴리스가 정상 빌드됩니다.

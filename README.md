@@ -118,7 +118,7 @@ Pockit comes with a tiny companion that reacts to everything you do:
 2. Open the `.dmg` and drag **Pockit.app** into your `Applications` folder.
 3. Launch Pockit — you'll see the little pocket icon appear in your menu bar!
 
-> **Tip**: Right-click the menu bar icon anytime to open **Settings**, where you can choose the left or right edge, test shake sensitivity live, enable **Auto-collect screenshots**, show the item count in the menu bar, keep local files across launches, switch between **English**, **한국어**, and **日本語**, or enable **Launch at Login**.
+> **Tip**: Right-click the menu bar icon anytime to **Check for Updates…** (powered by **Sparkle 2**) or open **Settings**, where you can choose the left or right edge, test shake sensitivity live, enable **Auto-collect screenshots**, show the item count in the menu bar, keep local files across launches, switch between **English**, **한국어**, and **日本語**, or enable **Launch at Login**.
 
 <details>
 <summary>Want to build from source instead?</summary>
