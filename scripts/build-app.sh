@@ -45,19 +45,19 @@ if [ "$UNIVERSAL" = "1" ]; then
   ARCH_LABEL="universal"
   echo "==> Building Pockit ($VERSION, Universal: arm64 + x86_64)..."
   env "${COMMON_SWIFT_ENV[@]}" swift build -c release --arch arm64 --arch x86_64 \
-    "${COMMON_SPM_FLAGS[@]}" "${SWIFT_EXTRA_FLAGS[@]}"
+    "${COMMON_SPM_FLAGS[@]}" ${SWIFT_EXTRA_FLAGS[@]+"${SWIFT_EXTRA_FLAGS[@]}"}
 
   BIN_DIR="$(env "${COMMON_SWIFT_ENV[@]}" swift build -c release --arch arm64 --arch x86_64 --show-bin-path \
-    "${COMMON_SPM_FLAGS[@]}" "${SWIFT_EXTRA_FLAGS[@]}")"
+    "${COMMON_SPM_FLAGS[@]}" ${SWIFT_EXTRA_FLAGS[@]+"${SWIFT_EXTRA_FLAGS[@]}"})"
   BIN_PATH="$BIN_DIR/Pockit"
 else
   ARCH_LABEL="$(uname -m)"
   echo "==> Building Pockit ($VERSION, $ARCH_LABEL)..."
   env "${COMMON_SWIFT_ENV[@]}" swift build -c release \
-    "${COMMON_SPM_FLAGS[@]}" "${SWIFT_EXTRA_FLAGS[@]}"
+    "${COMMON_SPM_FLAGS[@]}" ${SWIFT_EXTRA_FLAGS[@]+"${SWIFT_EXTRA_FLAGS[@]}"}
 
   BIN_DIR="$(env "${COMMON_SWIFT_ENV[@]}" swift build -c release --show-bin-path \
-    "${COMMON_SPM_FLAGS[@]}" "${SWIFT_EXTRA_FLAGS[@]}")"
+    "${COMMON_SPM_FLAGS[@]}" ${SWIFT_EXTRA_FLAGS[@]+"${SWIFT_EXTRA_FLAGS[@]}"})"
   BIN_PATH="$BIN_DIR/Pockit"
 fi
 
