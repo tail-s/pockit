@@ -1,22 +1,22 @@
-## What's New in Pockit v1.1.0
+## What's New in Pockit v1.1.1
 
-### Built-In Automatic Updates (Sparkle 2)
-- **Check for Updates Anytime**: Right-click the menu bar icon and choose **Check for Updates…**, or open **Settings → Software Updates** to see your current version and check immediately.
-- **Automatic Checks & Downloads**: Pockit periodically checks for new signed releases in the background and lets you install updates in one click without visiting GitHub manually.
-- **EdDSA Verified**: Every update archive is cryptographically verified with Sparkle 2 EdDSA signatures in addition to Apple Developer ID notarization.
+### Security & Privacy Hardening
+- **Zero-Cookie, Zero-Cache Web Image Downloads**: Dragged web image URLs now download through an ephemeral session with cookies and disk caching completely disabled.
+- **Streaming Size Cap & Image Header Validation**: Downloads enforce a strict 25 MB streaming limit (aborting oversized responses immediately), validate image magic bytes (PNG, JPEG, GIF, WebP, TIFF, BMP, HEIC/AVIF), and block redirects to loopback or link-local hosts.
+- **Stricter Staging Path & Archive Guards**: Hardened temporary staging directory prefix boundary checks and ZIP filename guards.
 
 ---
 
-## Pockit v1.1.0 개선 사항 (한국어)
+## Pockit v1.1.1 개선 사항 (한국어)
 
-### 앱 내 자동 업데이트 지원 (Sparkle 2)
-- **언제든 업데이트 확인**: 메뉴 막대 아이콘 우클릭 → **`업데이트 확인…`** 또는 **`설정 → 소프트웨어 업데이트`**에서 현재 버전을 확인하고 즉시 새 버전을 확인할 수 있습니다.
-- **자동 확인 및 다운로드**: 새 버전이 출시되면 앱 안에서 바로 변경 내역을 보고 원클릭으로 업데이트·재실행할 수 있습니다.
-- **이중 보안 검증**: Apple Developer ID 공증에 더해 Sparkle 2의 EdDSA 암호화 서명으로 업데이트 파일의 무결성을 검증합니다.
+### 보안 및 개인정보 보호 강화
+- **웹 이미지 다운로드 쿠키·캐시 완전 차단**: 웹 이미지 URL을 내려받을 때 쿠키를 보내지 않고 디스크 캐시도 남기지 않는 임시 세션(`ephemeral`)을 사용합니다.
+- **스트리밍 용량 제한 및 이미지 헤더 검증**: 25MB를 초과하는 응답은 수신 도중 즉시 중단하며, 실제 이미지 매직 바이트(PNG/JPEG/GIF/WebP/TIFF/BMP/HEIC/AVIF) 검증 및 로컬/내부 주소로의 리다이렉트 차단을 적용했습니다.
+- **임시 폴더 경로 경계 및 ZIP 파일명 방어 강화**: 임시 스테이징 삭제 경로 경계 검사와 ZIP 압축 시 특수 파일명 방어 가드를 보강했습니다.
 
 ---
 
 ### Downloads (Apple-Notarized Universal · macOS 14+)
-- **`Pockit-1.1.0-macos-universal.dmg`** — Recommended installer for both Apple Silicon (M1–M4) and Intel Macs
-- **`Pockit-1.1.0-macos-universal.zip`** — Standalone `.app` archive
-- **`appcast.xml`** — Sparkle 2 update feed
+- **`Pockit-1.1.1-macos-universal.dmg`** — Recommended installer for both Apple Silicon (M1–M4) and Intel Macs
+- **`Pockit-1.1.1-macos-universal.zip`** — Standalone `.app` archive
+- **`appcast.xml`** — Sparkle 2 automatic update feed

@@ -188,4 +188,20 @@ struct TriggerAndStagingTests {
         #expect(!FileManager.default.fileExists(atPath: item1.url.path(percentEncoded: false)))
         #expect(!FileManager.default.fileExists(atPath: linkItem.url.path(percentEncoded: false)))
     }
+
+    @Test("StagingStorage refuses to delete files in sibling directories sharing a path prefix")
+    func stagingStoragePrefixBoundarySafety() throws {
+        let base = FileManager.default.temporaryDirectory
+            .appendingPathComponent("pockit-sec-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: base) }
+
+        let storage = StagingStorage(baseDirectory: base, sessionID: "sess")
+        let siblingDir = base.appendingPathComponent("sess-sibling", isDirectory: true)
+        try FileManager.default.createDirectory(at: siblingDir, withIntermediateDirectories: true)
+        let protectedFile = siblingDir.appendingPathComponent("important.txt")
+        try Data("keep".utf8).write(to: protectedFile)
+
+        storage.removeStagedFiles(at: [protectedFile])
+        #expect(FileManager.default.fileExists(atPath: protectedFile.path(percentEncoded: false)))
+    }
 }

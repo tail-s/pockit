@@ -154,13 +154,15 @@ public final class StagingStorage: StagedFileCleaning, @unchecked Sendable {
 
     public func removeStagedFiles(at urls: [URL]) {
         let sessionPath = sessionDirectory.standardizedFileURL.path(percentEncoded: false)
+        let sessionPrefix = sessionPath.hasSuffix("/") ? sessionPath : "\(sessionPath)/"
         for url in urls {
             let parent = url.deletingLastPathComponent()
             let targetPath = url.standardizedFileURL.path(percentEncoded: false)
             // Safety guard: NEVER touch anything outside our dedicated session temp directory.
-            guard targetPath.hasPrefix(sessionPath) else { continue }
+            guard targetPath.hasPrefix(sessionPrefix) else { continue }
             try? fileManager.removeItem(at: url)
-            if parent.standardizedFileURL.path(percentEncoded: false) != sessionPath {
+            let parentPath = parent.standardizedFileURL.path(percentEncoded: false)
+            if parentPath.hasPrefix(sessionPrefix) && parentPath != sessionPath {
                 try? fileManager.removeItem(at: parent)
             }
         }

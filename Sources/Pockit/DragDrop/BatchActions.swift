@@ -39,7 +39,9 @@ enum BatchActions {
                 var usedNames: Set<String> = []
                 for url in sourceURLs {
                     var candidate = url.lastPathComponent
-                    if candidate.isEmpty { candidate = "item" }
+                    if candidate.isEmpty || candidate == "." || candidate == ".." {
+                        candidate = "item"
+                    }
                     let base = (candidate as NSString).deletingPathExtension
                     let ext = (candidate as NSString).pathExtension
                     var suffix = 2
